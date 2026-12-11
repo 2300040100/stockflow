@@ -219,8 +219,8 @@ The project was checked using:
 ### Dashboard
 ![Dashboard](screenshots/dashboard.png)
 
-### Dashboard - Dark Mode
-![Dashboard Dark Mode](screenshots/dashboard_darkmode.png)
+### Dashboard - Trends
+![Dashboard Stock_Trends](screenshots/dashboard1.png)
 
 ### Product Management
 ![Products](screenshots/products.png)
