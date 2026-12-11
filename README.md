@@ -1,11 +1,5 @@
 # StockFlow – Inventory & Order Management System
 
-StockFlow is a MERN stack web application designed to manage products, inventory, staff, and customer orders through a centralized dashboard. It provides role-based access, automated stock management, order lifecycle tracking, and inventory insights.
-
-## Live Demo
-
-[Open StockFlow](https://stockflow-lac-rho.vercel.app/)
-
 ## Problem Statement
 
 Small and medium-sized businesses often rely on manual methods or spreadsheets to manage inventory and orders. This can lead to stock inaccuracies, inefficient order processing, and difficulty tracking inventory changes.
@@ -13,6 +7,10 @@ Small and medium-sized businesses often rely on manual methods or spreadsheets t
 ## Proposed Solution
 
 StockFlow is a MERN stack application that centralizes product, inventory, staff, and order management. It automates stock updates, maintains inventory consistency using MongoDB transactions, provides role-based access, and offers dashboard analytics for better inventory monitoring.
+
+## Live Demo
+
+[Open StockFlow](https://stockflow-lac-rho.vercel.app/)
 
 ## Features
 
