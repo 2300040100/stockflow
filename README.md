@@ -250,6 +250,20 @@ The project was checked using:
 - **Improvement:** Added MongoDB ObjectId validation and server-side error logging in the staff controller.
 - **Verification:** Tested malformed IDs (400 Bad Request) and valid but nonexistent IDs (404 Not Found) using Postman.
 
+### Activity 2 — Order and Inventory Transaction Review
+
+- **Tool:** CodeZero AI
+- **Task:** Reviewed order creation, cancellation, stock deduction, restoration, and MongoDB transaction handling.
+- **Findings:** Confirmed atomic stock updates, insufficient-stock validation, and transactional rollback. Identified potential improvements in session cleanup, error status handling, and monetary precision.
+- **Outcome:** Core order and inventory transaction logic passed the review. Further improvements were identified for investigation.
+
+### Activity 3 — Staff Management Frontend Review
+
+- **Tool:** CodeZero AI
+- **Task:** Reviewed staff data fetching, search, delete confirmation, API handling, and UI states.
+- **Findings:** Confirmed search, deletion, and error handling work correctly. Identified improvements for duplicate delete prevention, fetch cleanup, and date validation.
+- **Outcome:** Core functionality passed the review. UI reliability improvements were identified.
+
 ## Author
 
 **Mohammed Karishma**
