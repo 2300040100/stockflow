@@ -49,9 +49,9 @@ function Profile() {
     .toUpperCase();
 
   const imageUrl = preview ||
-    (profile.profilePicture
-      ? `http://localhost:5000${profile.profilePicture}`
-      : '');
+  (profile.profilePicture
+    ? `https://stockflow-backend-pyhx.onrender.com${profile.profilePicture}`
+    : '');
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];

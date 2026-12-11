@@ -78,8 +78,8 @@ function Sidebar({
   };
 
   const profileImage = user.profilePicture
-    ? `http://localhost:5000${user.profilePicture}`
-    : '';
+  ? `https://stockflow-backend-pyhx.onrender.com${user.profilePicture}`
+  : '';
   const isAdmin = user.role === 'admin';
 
   return (
