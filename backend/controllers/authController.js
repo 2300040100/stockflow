@@ -115,6 +115,7 @@ const loginUser = async (req, res, next) => {
       password,
       user.password
     );
+    console.log('Password matched:', isPasswordCorrect);
 
     if (!isPasswordCorrect) {
       return res.status(401).json({
