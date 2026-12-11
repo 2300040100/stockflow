@@ -26,6 +26,11 @@ const userSchema = new mongoose.Schema(
       enum: ['admin', 'staff'],
       default: 'staff',
     },
+    profilePicture: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     resetPasswordToken: {
       type: String,
       select: false,

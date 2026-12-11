@@ -36,24 +36,43 @@ function Login() {
   };
 
   return (
-    <div className="auth-container">
-      <form className="auth-card" onSubmit={handleLogin}>
-        <h1>StockFlow</h1>
-        <p>Sign in to manage your inventory</p>
+    <div className="auth-background-page">
+      <div className="auth-top-brand">
+        Stock<span>Flow</span>
+      </div>
+
+      <div className="auth-hero-text">
+        <h1>
+          Manage inventory.
+          <br />
+          Simplify business.
+        </h1>
+        <p>A smarter way to manage products, orders and stock movements.</p>
+      </div>
+
+      <form className="auth-glass-card" onSubmit={handleLogin}>
+        <div className="auth-card-brand">
+          Stock<span>Flow</span>
+        </div>
+
+        <h2>Welcome back!</h2>
+        <p className="auth-subtitle">Sign in to your account</p>
 
         {error && <div className="auth-error">{error}</div>}
 
-        <label>Email Address</label>
+        <label htmlFor="login-email">Email Address</label>
         <input
+          id="login-email"
           type="email"
-          placeholder="Enter your email"
+          placeholder="Enter your email address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
 
-        <label>Password</label>
+        <label htmlFor="login-password">Password</label>
         <input
+          id="login-password"
           type="password"
           placeholder="Enter your password"
           value={password}
@@ -61,15 +80,19 @@ function Login() {
           required
         />
 
-        <div className="forgot-password-link">
+        <div className="auth-forgot-row">
           <Link to="/forgot-password">Forgot Password?</Link>
         </div>
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? 'Signing in...' : 'Sign In →'}
         </button>
 
-        <p>
+        <div className="auth-divider">
+          <span>or</span>
+        </div>
+
+        <p className="auth-register-text">
           Don't have an account? <Link to="/register">Register</Link>
         </p>
       </form>

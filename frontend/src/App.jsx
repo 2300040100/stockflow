@@ -11,6 +11,8 @@ import Sidebar from './components/SideBar';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import Orders from './pages/Orders';
+import StockMovements from './pages/StockMovements';
+import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
@@ -36,6 +38,8 @@ function AppLayout() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/products" element={<Products />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/stock-movements" element={<StockMovements />} />
+          <Route path="/profile" element={<Profile />} />
         </Routes>
       </main>
     </div>

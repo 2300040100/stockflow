@@ -38,15 +38,33 @@ function Register() {
   };
 
   return (
-    <div className="auth-container">
-      <form className="auth-card" onSubmit={handleRegister}>
-        <h1>StockFlow</h1>
-        <p>Create your staff account</p>
+    <div className="auth-background-page">
+      <div className="auth-top-brand">
+        Stock<span>Flow</span>
+      </div>
+
+      <div className="auth-hero-text">
+        <h1>
+          Manage inventory.
+          <br />
+          Simplify business.
+        </h1>
+        <p>A smarter way to manage products, orders and stock movements.</p>
+      </div>
+
+      <form className="auth-glass-card" onSubmit={handleRegister}>
+        <div className="auth-card-brand">
+          Stock<span>Flow</span>
+        </div>
+
+        <h2>Create your account</h2>
+        <p className="auth-subtitle">Register as a staff member</p>
 
         {error && <div className="auth-error">{error}</div>}
 
-        <label>Full Name</label>
+        <label htmlFor="register-name">Full Name</label>
         <input
+          id="register-name"
           type="text"
           placeholder="Enter your name"
           value={name}
@@ -54,8 +72,9 @@ function Register() {
           required
         />
 
-        <label>Email Address</label>
+        <label htmlFor="register-email">Email Address</label>
         <input
+          id="register-email"
           type="email"
           placeholder="Enter your email"
           value={email}
@@ -63,8 +82,9 @@ function Register() {
           required
         />
 
-        <label>Password</label>
+        <label htmlFor="register-password">Password</label>
         <input
+          id="register-password"
           type="password"
           placeholder="Minimum 8 characters"
           value={password}
@@ -74,10 +94,14 @@ function Register() {
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Create Account'}
+          {loading ? 'Creating account...' : 'Create Account →'}
         </button>
 
-        <p>
+        <div className="auth-divider">
+          <span>or</span>
+        </div>
+
+        <p className="auth-register-text">
           Already have an account? <Link to="/login">Sign In</Link>
         </p>
       </form>

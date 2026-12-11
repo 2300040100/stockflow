@@ -1,22 +1,36 @@
 
 import { useEffect, useState } from 'react';
 import API from '../services/api';
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+} from 'recharts';
 
 function Dashboard() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [movements, setMovements] = useState([]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [productResponse, orderResponse] = await Promise.all([
+        const [productResponse, orderResponse, movementResponse] =
+        await Promise.all([
           API.get('/products'),
           API.get('/orders'),
+          API.get('/stock-movements'),
         ]);
 
         setProducts(productResponse.data.data || []);
         setOrders(orderResponse.data.data || []);
+        setMovements(movementResponse.data.data || []);
       } catch (error) {
         console.error('Dashboard loading error:', error);
       } finally {
@@ -68,7 +82,6 @@ function Dashboard() {
       color: '#dc2626',
     },
   ];
-
   const categoryData = [
     'Electronics',
     'Clothing',
@@ -81,6 +94,32 @@ function Dashboard() {
       (product) => product.category === category
     ).length,
   }));
+  const movementChartData = Array.from({ length: 7 }, (_, index) => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - (6 - index));
+
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + 1);
+
+  const dayMovements = movements.filter((movement) => {
+    const movementDate = new Date(movement.createdAt);
+    return movementDate >= date && movementDate < nextDate;
+  });
+
+  return {
+    date: date.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+    }),
+    stockIn: dayMovements
+      .filter((movement) => movement.type === 'Stock In')
+      .reduce((total, movement) => total + movement.quantity, 0),
+    stockOut: dayMovements
+      .filter((movement) => movement.type === 'Stock Out')
+      .reduce((total, movement) => total + movement.quantity, 0),
+  };
+});
 
   const maxCategoryCount = Math.max(
     ...categoryData.map((item) => item.count),
@@ -136,42 +175,76 @@ function Dashboard() {
       {/* Inventory Insights */}
       <div className="dashboard-insights">
         <div className="content-card">
-          <div className="section-heading">
-            <h2>Stock Overview</h2>
-            <span>{totalProducts} products</span>
-          </div>
+        <div className="section-heading">
+          <h2>Stock Overview</h2>
+          <span>{totalProducts} products</span>
+        </div>
 
-          {totalProducts === 0 ? (
-            <p className="empty-message">No inventory data available.</p>
-          ) : (
-            <div className="stock-overview">
+        {totalProducts === 0 ? (
+          <p className="empty-message">No inventory data available.</p>
+        ) : (
+          <div className="stock-donut-container">
+            <svg
+            className="stock-donut"
+            viewBox="0 0 220 220"
+          >
+            {(() => {
+              const radius = 82;
+              const circumference = 2 * Math.PI * radius;
+              const total = stockCategories.reduce(
+                (sum, item) => sum + item.count,
+                0
+              );
+
+              let offset = 0;
+
+              return stockCategories.map((item) => {
+                const length = total
+                  ? (item.count / total) * circumference
+                  : 0;
+
+                const segment = (
+                  <circle
+                    key={item.name}
+                    cx="110"
+                    cy="110"
+                    r={radius}
+                    fill="none"
+                    stroke={item.color}
+                    strokeWidth="28"
+                    strokeDasharray={`${Math.max(length - 4, 0)} ${circumference}`}
+                    strokeDashoffset={-offset}
+                    strokeLinecap="round"
+                    transform="rotate(-90 110 110)"
+                    style={{
+                      filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.12))',
+                    }}
+                  />
+                );
+
+                offset += length;
+                return segment;
+              });
+            })()}
+          </svg>
+
+            <div className="stock-donut-legend">
               {stockCategories.map((item) => (
-                <div className="stock-category" key={item.name}>
-                  <div className="stock-category-heading">
-                    <span>
-                      <span
-                        className="stock-dot"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      {item.name}
-                    </span>
-                    <strong>{item.count}</strong>
-                  </div>
-
-                  <div className="stock-bar">
-                    <div
-                      className="stock-bar-fill"
-                      style={{
-                        width: `${(item.count / totalProducts) * 100}%`,
-                        backgroundColor: item.color,
-                      }}
+                <div className="stock-donut-legend-item" key={item.name}>
+                  <div>
+                    <span
+                      className="stock-dot"
+                      style={{ backgroundColor: item.color }}
                     />
+                    {item.name}
                   </div>
+                  <strong>{item.count}</strong>
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
         <div className="content-card">
           <div className="section-heading">
@@ -199,6 +272,43 @@ function Dashboard() {
           </div>
         </div>
       </div>
+      {/* Stock Movement Trends */}
+<div className="content-card">
+  <div className="section-heading">
+    <h2>Stock Movement Trends</h2>
+    <span>Last 7 days</span>
+  </div>
+
+  <div className="movement-chart">
+    <ResponsiveContainer width="100%" height={320}>
+      <LineChart data={movementChartData}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+        <XAxis dataKey="date" />
+        <YAxis allowDecimals={false} />
+        <Tooltip />
+        <Legend />
+        <Line
+          type="monotone"
+          dataKey="stockIn"
+          name="Stock In"
+          stroke="#2563eb"
+          strokeWidth={3}
+          dot={{ r: 4 }}
+          activeDot={{ r: 6 }}
+        />
+        <Line
+          type="monotone"
+          dataKey="stockOut"
+          name="Stock Out"
+          stroke="#dc2626"
+          strokeWidth={3}
+          dot={{ r: 4 }}
+          activeDot={{ r: 6 }}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+</div>
 
       {/* Stock Alerts */}
       <div className="content-card">

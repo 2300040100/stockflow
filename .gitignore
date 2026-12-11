@@ -26,3 +26,5 @@ Thumbs.db
 
 # Local admin recovery script
 backend/resetPassword.js
+# User-uploaded files
+backend/uploads/

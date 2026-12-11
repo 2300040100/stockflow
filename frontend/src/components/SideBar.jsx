@@ -1,15 +1,41 @@
 
+import { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import API from '../services/api';
 
 function Sidebar({ collapsed, onToggle }) {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const [user, setUser] = useState(() =>
+    JSON.parse(localStorage.getItem('user') || '{}')
+  );
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await API.get('/profile');
+        const profile = response.data.data;
+
+        setUser((previous) => ({
+          ...previous,
+          ...profile,
+        }));
+      } catch (error) {
+        console.error('Unable to load sidebar profile:', error);
+      }
+    };
+
+    fetchProfile();
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/login', { replace: true });
   };
+
+  const profileImage = user.profilePicture
+    ? `http://localhost:5000${user.profilePicture}`
+    : '';
 
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
@@ -46,6 +72,7 @@ function Sidebar({ collapsed, onToggle }) {
       </div>
 
       {!collapsed && <div className="sidebar-label">MENU</div>}
+
       <nav className="sidebar-nav">
         <NavLink to="/" end title="Dashboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -78,13 +105,36 @@ function Sidebar({ collapsed, onToggle }) {
           </svg>
           {!collapsed && <span className="nav-text">Orders</span>}
         </NavLink>
+
+        <NavLink to="/stock-movements" title="Stock Movements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          {!collapsed && <span className="nav-text">Stock Movements</span>}
+        </NavLink>
       </nav>
 
-
       <div className="sidebar-footer">
-        <div className="sidebar-user">
+        <NavLink
+          to="/profile"
+          className="sidebar-user"
+          title="My Profile"
+        >
           <div className="avatar">
-            {(user.name || 'U').charAt(0).toUpperCase()}
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt="Profile"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            ) : (
+              (user.name || 'U').charAt(0).toUpperCase()
+            )}
           </div>
 
           {!collapsed && (
@@ -93,7 +143,7 @@ function Sidebar({ collapsed, onToggle }) {
               <span>{user.role || 'Staff'}</span>
             </div>
           )}
-        </div>
+        </NavLink>
 
         <button
           type="button"

@@ -32,17 +32,36 @@ function ForgotPassword() {
   };
 
   return (
-    <div className="auth-container">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>StockFlow</h1>
-        <p>Forgot your password?</p>
-        <p>Enter your registered email to receive a reset link.</p>
+    <div className="auth-background-page">
+      <div className="auth-top-brand">
+        Stock<span>Flow</span>
+      </div>
+
+      <div className="auth-hero-text">
+        <h1>
+          Manage inventory.
+          <br />
+          Simplify business.
+        </h1>
+        <p>A smarter way to manage products, orders and stock movements.</p>
+      </div>
+
+      <form className="auth-glass-card" onSubmit={handleSubmit}>
+        <div className="auth-card-brand">
+          Stock<span>Flow</span>
+        </div>
+
+        <h2>Forgot your password?</h2>
+        <p className="auth-subtitle">
+          Enter your registered email to receive a password reset link.
+        </p>
 
         {message && <div className="success-message">{message}</div>}
         {error && <div className="auth-error">{error}</div>}
 
-        <label>Email Address</label>
+        <label htmlFor="forgot-email">Email Address</label>
         <input
+          id="forgot-email"
           type="email"
           placeholder="Enter your registered email"
           value={email}
@@ -51,10 +70,14 @@ function ForgotPassword() {
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Sending...' : 'Send Reset Link'}
+          {loading ? 'Sending...' : 'Send Reset Link →'}
         </button>
 
-        <p>
+        <div className="auth-divider">
+          <span>or</span>
+        </div>
+
+        <p className="auth-register-text">
           Remember your password? <Link to="/login">Sign In</Link>
         </p>
       </form>

@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Order = require('../models/order');
 const Product = require('../models/product');
+const StockMovement = require('../models/stockMovement');
 
 // Helper function to create errors with HTTP status codes
 const createError = (message, statusCode = 400) => {
@@ -25,6 +26,7 @@ const createOrder = async (req, res, next) => {
 
     await session.withTransaction(async () => {
       const orderItems = [];
+      const movements = [];
       let totalAmount = 0;
 
       for (const item of items) {
@@ -72,6 +74,17 @@ const createOrder = async (req, res, next) => {
           quantity,
         });
 
+        movements.push({
+          product: product._id,
+          productName: product.name,
+          type: 'Stock Out',
+          quantity,
+          previousStock: existingProduct.quantity,
+          newStock: product.quantity,
+          reason: 'Order placed',
+          performedBy: req.user?._id || null,
+        });
+
         totalAmount += product.price * quantity;
       }
 
@@ -85,6 +98,14 @@ const createOrder = async (req, res, next) => {
       );
 
       createdOrder = orders[0];
+
+      await StockMovement.insertMany(
+        movements.map((movement) => ({
+          ...movement,
+          order: createdOrder._id,
+        })),
+        { session }
+      );
     });
 
     res.status(201).json({
@@ -174,7 +195,6 @@ const updateOrderStatus = async (req, res, next) => {
         throw createError('Order not found', 404);
       }
 
-      // Define permitted status transitions
       const allowedTransitions = {
         Pending: ['Processing', 'Cancelled'],
         Processing: ['Shipped', 'Cancelled'],
@@ -189,22 +209,38 @@ const updateOrderStatus = async (req, res, next) => {
         );
       }
 
-      // Restore stock when an order is cancelled
+      // Restore stock and record movements when an order is cancelled
       if (status === 'Cancelled') {
+        const movements = [];
+
         for (const item of order.items) {
-          const result = await Product.updateOne(
+          const product = await Product.findOneAndUpdate(
             { _id: item.product },
             { $inc: { quantity: item.quantity } },
-            { session }
+            { new: true, session }
           );
 
-          if (result.matchedCount === 0) {
+          if (!product) {
             throw createError(
               `Product ${item.name} not found. Cannot restore stock.`,
               404
             );
           }
+
+          movements.push({
+            product: product._id,
+            productName: product.name,
+            type: 'Stock In',
+            quantity: item.quantity,
+            previousStock: product.quantity - item.quantity,
+            newStock: product.quantity,
+            reason: 'Order cancelled - stock restored',
+            order: order._id,
+            performedBy: req.user?._id || null,
+          });
         }
+
+        await StockMovement.insertMany(movements, { session });
       }
 
       order.status = status;

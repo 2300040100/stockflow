@@ -8,6 +8,7 @@ const {
   getProductById,
   updateProduct,
   deleteProduct,
+  adjustStock,
 } = require('../controllers/productController');
 
 const { protect, authorize } = require('../middleware/authMiddleware');
@@ -23,5 +24,8 @@ router.get('/:id', getProductById);
 router.post('/', authorize('admin'), createProduct);
 router.put('/:id', authorize('admin'), updateProduct);
 router.delete('/:id', authorize('admin'), deleteProduct);
+
+// Manual stock adjustment: Admin only
+router.patch('/:id/adjust-stock', authorize('admin'), adjustStock);
 
 module.exports = router;
