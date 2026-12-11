@@ -93,9 +93,16 @@ const loginUser = async (req, res, next) => {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const user = await User.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     }).select('+password');
+
+    console.log('Login email:', normalizedEmail);
+    console.log('User found:', !!user);
+    console.log('User role:', user?.role);
+    console.log('Password hash exists:', !!user?.password);
 
     if (!user) {
       return res.status(401).json({
