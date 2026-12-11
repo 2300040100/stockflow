@@ -272,14 +272,14 @@ The project was checked using:
   - Confirmed that cancelled orders cannot be cancelled again through the UI.
 - **Outcome:** Core inventory deduction and restoration workflows passed manual testing. Additional backend edge-case and concurrent-order testing remains recommended.
 
-### Activity 3 — Frontend Staff Management Review
+### Activity 3 — Staff Management Frontend Review
 
 - **Tool:** Code0 VS Code Extension
-- **File analyzed:** `frontend/src/pages/Staff.jsx`.
-- **Objective:** Evaluate React component behavior, API integration, search functionality, deletion workflow, and UI error handling.
-- **How Code0 helped:** Reviewed staff fetching, client-side search, delete confirmation, API response handling, loading states, and error messages. Identified opportunities to prevent duplicate delete requests, handle component unmounting, and validate date formatting.
-- **Independent verification:** Tested staff listing and deletion using the administrator account. Confirmed that successful deletion updates the displayed staff list and that the backend handles the deletion correctly.
-- **Outcome:** Existing staff-management functionality was confirmed. Code0 identified additional UI reliability improvements for future refinement.
+- **File analyzed:** `frontend/src/pages/Staff.jsx`
+- **Objective:** Evaluate React component behavior, API integration, search, deletion, and UI error handling.
+- **How Code0 helped:** Reviewed staff fetching, client-side search, delete confirmation, API handling, and UI states. Identified improvements for duplicate deletion prevention, fetch cleanup, and date validation.
+- **Independent verification:** Tested staff listing and deletion using an admin account. Verified that successful deletion updates the UI and backend. Implemented a deletion loading state and tested that the Delete button becomes disabled while the request is processing.
+- **Outcome:** Core staff management functionality passed manual testing. Duplicate deletion clicks are now prevented during API requests. Fetch cleanup and date validation remain potential improvements.
 
 ## Known Limitations
 

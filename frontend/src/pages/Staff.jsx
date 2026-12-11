@@ -8,6 +8,7 @@ function Staff() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [search, setSearch] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchStaff = async () => {
     try {
@@ -31,29 +32,34 @@ function Staff() {
 }, []);
 
   const handleDelete = async (member) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${member.name}? This action cannot be undone.`
+  if (deletingId) return;
+
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${member.name}? This action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setDeletingId(member._id);
+    setError('');
+    setSuccess('');
+
+    await API.delete(`/staff/${member._id}`);
+
+    setStaff((previousStaff) =>
+      previousStaff.filter((item) => item._id !== member._id)
     );
 
-    if (!confirmed) return;
-
-    try {
-      setError('');
-      setSuccess('');
-
-      await API.delete(`/staff/${member._id}`);
-
-      setStaff((previousStaff) =>
-        previousStaff.filter((item) => item._id !== member._id)
-      );
-
-      setSuccess(`${member.name} was deleted successfully.`);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || 'Failed to delete staff member.'
-      );
-    }
-  };
+    setSuccess(`${member.name} was deleted successfully.`);
+  } catch (err) {
+    setError(
+      err.response?.data?.message || 'Failed to delete staff member.'
+    );
+  } finally {
+    setDeletingId(null);
+  }
+};
 
   const filteredStaff = staff.filter((member) =>
     `${member.name} ${member.email}`
@@ -131,12 +137,13 @@ function Staff() {
                     </td>
                     <td>
                       <button
-                        type="button"
-                        className="staff-delete-button"
-                        onClick={() => handleDelete(member)}
-                      >
-                        Delete
-                      </button>
+                      type="button"
+                      className="staff-delete-button"
+                      onClick={() => handleDelete(member)}
+                      disabled={deletingId === member._id}
+                    >
+                      {deletingId === member._id ? 'Deleting...' : 'Delete'}
+                    </button>
                     </td>
                   </tr>
                 ))}
