@@ -17,6 +17,7 @@ function Dashboard() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [movements, setMovements] = useState([]);
+  const [activeSection, setActiveSection] = useState('alerts');
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -40,6 +41,32 @@ function Dashboard() {
 
     fetchDashboardData();
   }, []);
+
+  const recentActivity = [
+  ...movements.map((movement) => ({
+    id: `movement-${movement._id}`,
+    title:
+      movement.type === 'Stock In'
+        ? 'Stock Added'
+        : 'Stock Removed',
+    description: `${movement.quantity} units of ${movement.productName}`,
+    date: movement.createdAt,
+    type: movement.type === 'Stock In' ? 'in' : 'out',
+  })),
+
+  ...orders.map((order) => ({
+    id: `order-${order._id}`,
+    title:
+      order.status === 'Cancelled'
+        ? 'Order Cancelled'
+        : 'New Order Created',
+    description: `Order for ${order.customer?.name || 'Unknown Customer'}`,
+    date: order.createdAt,
+    type: order.status === 'Cancelled' ? 'cancelled' : 'order',
+  })),
+]
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+  .slice(0, 8);
 
   const totalProducts = products.length;
   const totalOrders = orders.length;
@@ -139,36 +166,42 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* Summary Statistics */}
+            {/* Summary Statistics */}
       <div className="stats-grid">
-        <div className="stat-card">
-          <span>Total Products</span>
-          <h2>{totalProducts}</h2>
+        <div className="stat-card products-card">
+          <div className="stat-card-top">
+            <span>Total Products</span>
+            <div className="stat-icon">📦</div>
+          </div>
+          <h2>{totalProducts.toLocaleString('en-IN')}</h2>
           <p>Products in inventory</p>
         </div>
 
-        <div className="stat-card">
-          <span>Total Orders</span>
-          <h2>{totalOrders}</h2>
+        <div className="stat-card orders-card">
+          <div className="stat-card-top">
+            <span>Total Orders</span>
+            <div className="stat-icon">🛒</div>
+          </div>
+          <h2>{totalOrders.toLocaleString('en-IN')}</h2>
           <p>Orders received</p>
         </div>
 
-        <div className="stat-card">
-          <span>Available Stock</span>
-          <h2>{totalStock}</h2>
+        <div className="stat-card stock-card">
+          <div className="stat-card-top">
+            <span>Available Stock</span>
+            <div className="stat-icon">📊</div>
+          </div>
+          <h2>{totalStock.toLocaleString('en-IN')}</h2>
           <p>Units currently available</p>
         </div>
 
-        <div className="stat-card">
-          <span>Order Value</span>
+        <div className="stat-card revenue-card">
+          <div className="stat-card-top">
+            <span>Order Value</span>
+            <div className="stat-icon">₹</div>
+          </div>
           <h2>₹{totalRevenue.toLocaleString('en-IN')}</h2>
           <p>Excluding cancelled orders</p>
-        </div>
-
-        <div className="stat-card">
-          <span>Low Stock Items</span>
-          <h2>{lowStockProducts.length}</h2>
-          <p>Products needing attention</p>
         </div>
       </div>
 
@@ -285,7 +318,24 @@ function Dashboard() {
         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
         <XAxis dataKey="date" />
         <YAxis allowDecimals={false} />
-        <Tooltip />
+        <Tooltip
+        contentStyle={{
+          backgroundColor: 'var(--chart-tooltip-bg, #ffffff)',
+          border: '1px solid var(--chart-tooltip-border, #e2e8f0)',
+          borderRadius: '10px',
+          padding: '12px 16px',
+          boxShadow: '0 6px 18px rgba(0,0,0,0.10)',
+        }}
+        labelStyle={{
+          color: 'var(--chart-tooltip-text, #1e293b)',
+          fontWeight: 700,
+          marginBottom: '6px',
+        }}
+        itemStyle={{
+          fontSize: '13px',
+          padding: '2px 0',
+        }}
+      />
         <Legend />
         <Line
           type="monotone"
@@ -311,104 +361,170 @@ function Dashboard() {
 </div>
 
       {/* Stock Alerts */}
-      <div className="content-card">
-        <div className="section-heading">
-          <h2>Inventory Alerts</h2>
-          <span>
-            {lowStockProducts.length + outOfStockProducts.length} alerts
-          </span>
+      {/* Dashboard Lists with Tabs */}
+      <div className="content-card dashboard-tabs-card">
+        <div className="dashboard-tabs">
+          <button
+            className={activeSection === 'alerts' ? 'dashboard-tab active' : 'dashboard-tab'}
+            onClick={() => setActiveSection('alerts')}
+          >
+            Inventory Alerts
+            <span>{lowStockProducts.length + outOfStockProducts.length}</span>
+          </button>
+
+          <button
+            className={activeSection === 'orders' ? 'dashboard-tab active' : 'dashboard-tab'}
+            onClick={() => setActiveSection('orders')}
+          >
+            Recent Orders
+            <span>{totalOrders}</span>
+          </button>
+
+          <button
+            className={activeSection === 'activity' ? 'dashboard-tab active' : 'dashboard-tab'}
+            onClick={() => setActiveSection('activity')}
+          >
+            Recent Activity
+            <span>{recentActivity.length}</span>
+          </button>
         </div>
 
-        {lowStockProducts.length === 0 &&
-        outOfStockProducts.length === 0 ? (
-          <p className="empty-message">
-            All products have sufficient stock. No alerts!
-          </p>
-        ) : (
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Category</th>
-                  <th>Available Quantity</th>
-                  <th>Alert</th>
-                </tr>
-              </thead>
+        {/* Inventory Alerts */}
+        {activeSection === 'alerts' && (
+          <div className="dashboard-tab-content">
+            <div className="section-heading">
+              <h2>Inventory Alerts</h2>
+              <span>
+                {lowStockProducts.length + outOfStockProducts.length} alerts
+              </span>
+            </div>
 
-              <tbody>
-                {[...outOfStockProducts, ...lowStockProducts].map(
-                  (product) => (
-                    <tr key={product._id}>
-                      <td>
-                        <strong>{product.name}</strong>
-                      </td>
-                      <td>{product.category}</td>
-                      <td>{product.quantity}</td>
-                      <td>
-                        <span
-                          className={
+            {lowStockProducts.length === 0 && outOfStockProducts.length === 0 ? (
+              <p className="empty-message">
+                All products have sufficient stock. No alerts!
+              </p>
+            ) : (
+              <div className="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Available Quantity</th>
+                      <th>Alert</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...outOfStockProducts, ...lowStockProducts].map((product) => (
+                      <tr key={product._id}>
+                        <td><strong>{product.name}</strong></td>
+                        <td>{product.category}</td>
+                        <td>{product.quantity}</td>
+                        <td>
+                          <span className={
                             product.quantity === 0
                               ? 'inventory-alert out'
                               : 'inventory-alert low'
-                          }
-                        >
-                          {product.quantity === 0
-                            ? 'Out of Stock'
-                            : 'Low Stock'}
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                )}
-              </tbody>
-            </table>
+                          }>
+                            {product.quantity === 0 ? 'Out of Stock' : 'Low Stock'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
-      </div>
 
-      {/* Recent Orders */}
-      <div className="content-card">
-        <div className="section-heading">
-          <h2>Recent Orders</h2>
-          <span>{totalOrders} total</span>
-        </div>
+        {/* Recent Orders */}
+        {activeSection === 'orders' && (
+          <div className="dashboard-tab-content">
+            <div className="section-heading">
+              <h2>Recent Orders</h2>
+              <span>{totalOrders} total</span>
+            </div>
 
-        {orders.length === 0 ? (
-          <p className="empty-message">No orders available yet.</p>
-        ) : (
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Customer</th>
-                  <th>Order Value</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
+            {orders.length === 0 ? (
+              <p className="empty-message">No orders available yet.</p>
+            ) : (
+              <div className="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Order Value</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orders.slice(0, 5).map((order) => (
+                      <tr key={order._id}>
+                        <td>{order.customer?.name || 'N/A'}</td>
+                        <td>₹{order.totalAmount.toLocaleString('en-IN')}</td>
+                        <td>
+                          <span className={`status-badge ${order.status.toLowerCase()}`}>
+                            {order.status}
+                          </span>
+                        </td>
+                        <td>
+                          {new Date(order.createdAt).toLocaleDateString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
 
-              <tbody>
-                {orders.slice(0, 5).map((order) => (
-                  <tr key={order._id}>
-                    <td>{order.customer?.name || 'N/A'}</td>
-                    <td>
-                      ₹{order.totalAmount.toLocaleString('en-IN')}
-                    </td>
-                    <td>
-                      <span
-                        className={`status-badge ${order.status.toLowerCase()}`}
-                      >
-                        {order.status}
-                      </span>
-                    </td>
-                    <td>
-                      {new Date(order.createdAt).toLocaleDateString('en-IN')}
-                    </td>
-                  </tr>
+        {/* Recent Activity */}
+        {activeSection === 'activity' && (
+          <div className="dashboard-tab-content">
+            <div className="section-heading">
+              <h2>Recent Activity</h2>
+              <span>Latest 8 activities</span>
+            </div>
+
+            {recentActivity.length === 0 ? (
+              <p className="empty-message">
+                No recent activity available yet.
+              </p>
+            ) : (
+              <div className="recent-activity-list">
+                {recentActivity.map((activity) => (
+                  <div className="recent-activity-item" key={activity.id}>
+                    <div className={`activity-indicator ${activity.type}`}>
+                      {activity.type === 'in'
+                        ? '↓'
+                        : activity.type === 'out'
+                        ? '↑'
+                        : activity.type === 'cancelled'
+                        ? '×'
+                        : '✓'}
+                    </div>
+
+                    <div className="activity-details">
+                      <strong>{activity.title}</strong>
+                      <p>{activity.description}</p>
+                    </div>
+
+                    <span className="activity-date">
+                      {new Date(activity.date).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            )}
           </div>
         )}
       </div>

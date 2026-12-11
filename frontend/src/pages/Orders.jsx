@@ -1,64 +1,64 @@
-import { useEffect, useState } from 'react';
-import API from '../services/api';
+import { useEffect, useState } from "react";
+import API from "../services/api";
+import * as XLSX from "xlsx";
 
 const initialCustomer = {
-  name: '',
-  email: '',
-  phone: '',
-  address: '',
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
 };
 
 function Orders() {
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [customer, setCustomer] = useState(initialCustomer);
-  const [selectedProduct, setSelectedProduct] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [cartItems, setCartItems] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const ORDERS_PER_PAGE = 6;
 
   const fetchData = async () => {
     try {
       const [orderResponse, productResponse] = await Promise.all([
-        API.get('/orders'),
-        API.get('/products'),
+        API.get("/orders"),
+        API.get("/products"),
       ]);
 
       setOrders(orderResponse.data.data || []);
       setProducts(productResponse.data.data || []);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load order data.');
+      setError(err.response?.data?.message || "Failed to load order data.");
     } finally {
       setLoading(false);
     }
   };
 
- useEffect(() => {
-  const loadData = async () => {
-    await fetchData();
-  };
+  useEffect(() => {
+    const loadData = async () => {
+      await fetchData();
+    };
 
     loadData();
   }, []);
 
-  const availableProducts = products.filter(
-    (product) => product.quantity > 0
-  );
+  const availableProducts = products.filter((product) => product.quantity > 0);
 
   const selectedProductData = products.find(
-    (product) => product._id === selectedProduct
+    (product) => product._id === selectedProduct,
   );
 
   const cartTotal = cartItems.reduce(
-  (total, item) => total + item.price * item.quantity,
-  0
-);
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );
 
   const handleCustomerChange = (e) => {
     setCustomer({
@@ -66,138 +66,181 @@ function Orders() {
       [e.target.name]: e.target.value,
     });
   };
-    const filteredOrders = orders.filter((order) => {
+
+  const filteredOrders = orders.filter((order) => {
     const search = searchTerm.toLowerCase();
+
     const matchesSearch =
-      (order.customer?.name || '').toLowerCase().includes(search) ||
-      (order.customer?.email || '').toLowerCase().includes(search);
+      (order.customer?.name || "").toLowerCase().includes(search) ||
+      (order.customer?.email || "").toLowerCase().includes(search);
 
     const matchesStatus =
-      statusFilter === 'All' || order.status === statusFilter;
+      statusFilter === "All" || order.status === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
+  const totalPages = Math.ceil(filteredOrders.length / ORDERS_PER_PAGE);
+
+  const paginatedOrders = filteredOrders.slice(
+    (currentPage - 1) * ORDERS_PER_PAGE,
+    currentPage * ORDERS_PER_PAGE,
+  );
+
+  // Export filtered orders to Excel
+  const handleExport = () => {
+    if (filteredOrders.length === 0) {
+      setError("No orders available to export.");
+      return;
+    }
+
+    const exportData = filteredOrders.map((order) => ({
+      "Order ID": order._id,
+      "Customer Name": order.customer?.name || "",
+      "Customer Email": order.customer?.email || "",
+      "Customer Phone": order.customer?.phone || "",
+      "Customer Address": order.customer?.address || "",
+      Products: order.items
+        .map((item) => `${item.name} x ${item.quantity}`)
+        .join(", "),
+      "Total Amount (INR)": order.totalAmount,
+      Status: order.status,
+      "Order Date": order.createdAt
+        ? new Date(order.createdAt).toLocaleDateString("en-IN")
+        : "",
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+    XLSX.writeFile(
+      workbook,
+      `StockFlow_Orders_${new Date().toISOString().slice(0, 10)}.xlsx`,
+    );
+
+    setError("");
+  };
 
   const handleAddToCart = () => {
-  setError('');
+    setError("");
 
-  if (!selectedProductData) {
-    setError('Please select a product.');
-    return;
-  }
+    if (!selectedProductData) {
+      setError("Please select a product.");
+      return;
+    }
 
-  const requestedQuantity = Number(quantity);
+    const requestedQuantity = Number(quantity);
 
-  if (
-    !Number.isInteger(requestedQuantity) ||
-    requestedQuantity < 1
-  ) {
-    setError('Please enter a valid quantity.');
-    return;
-  }
+    if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
+      setError("Please enter a valid quantity.");
+      return;
+    }
 
-  const existingCartItem = cartItems.find(
-    (item) => item.product === selectedProduct
-  );
-
-  const alreadyAddedQuantity = existingCartItem
-    ? existingCartItem.quantity
-    : 0;
-
-  if (alreadyAddedQuantity + requestedQuantity > selectedProductData.quantity) {
-    setError(
-      `Only ${selectedProductData.quantity} units of ${selectedProductData.name} are available.`
-    );
-    return;
-  }
-
-  if (existingCartItem) {
-    setCartItems((previousItems) =>
-      previousItems.map((item) =>
-        item.product === selectedProduct
-          ? {
-              ...item,
-              quantity: item.quantity + requestedQuantity,
-            }
-          : item
-      )
-    );
-  } else {
-    setCartItems((previousItems) => [
-      ...previousItems,
-      {
-        product: selectedProduct,
-        name: selectedProductData.name,
-        price: selectedProductData.price,
-        quantity: requestedQuantity,
-      },
-    ]);
-  }
-
-  setSelectedProduct('');
-  setQuantity(1);
-};
-const handleRemoveFromCart = (productId) => {
-  setCartItems((previousItems) =>
-    previousItems.filter((item) => item.product !== productId)
-  );
-};
-
-  const handleCreateOrder = async (e) => {
-  e.preventDefault();
-  setError('');
-
-  if (cartItems.length === 0) {
-    setError('Please add at least one product to the order.');
-    return;
-  }
-
-  for (const item of cartItems) {
-    const product = products.find(
-      (product) => product._id === item.product
+    const existingCartItem = cartItems.find(
+      (item) => item.product === selectedProduct,
     );
 
-    if (!product || item.quantity > product.quantity) {
+    const alreadyAddedQuantity = existingCartItem
+      ? existingCartItem.quantity
+      : 0;
+
+    if (
+      alreadyAddedQuantity + requestedQuantity >
+      selectedProductData.quantity
+    ) {
       setError(
-        `Insufficient stock for ${item.name}. Please update your cart.`
+        `Only ${selectedProductData.quantity} units of ${selectedProductData.name} are available.`,
       );
       return;
     }
-  }
 
-  setSaving(true);
+    if (existingCartItem) {
+      setCartItems((previousItems) =>
+        previousItems.map((item) =>
+          item.product === selectedProduct
+            ? {
+                ...item,
+                quantity: item.quantity + requestedQuantity,
+              }
+            : item,
+        ),
+      );
+    } else {
+      setCartItems((previousItems) => [
+        ...previousItems,
+        {
+          product: selectedProduct,
+          name: selectedProductData.name,
+          price: selectedProductData.price,
+          quantity: requestedQuantity,
+        },
+      ]);
+    }
 
-  try {
-    await API.post('/orders', {
-      customer,
-      items: cartItems.map((item) => ({
-        product: item.product,
-        quantity: item.quantity,
-      })),
-    });
-
-    setCustomer(initialCustomer);
-    setSelectedProduct('');
+    setSelectedProduct("");
     setQuantity(1);
-    setCartItems([]);
-    setShowForm(false);
+  };
 
-    await fetchData();
-  } catch (err) {
-    setError(err.response?.data?.message || 'Unable to create order.');
-  } finally {
-    setSaving(false);
-  }
-};
+  const handleRemoveFromCart = (productId) => {
+    setCartItems((previousItems) =>
+      previousItems.filter((item) => item.product !== productId),
+    );
+  };
+
+  const handleCreateOrder = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (cartItems.length === 0) {
+      setError("Please add at least one product to the order.");
+      return;
+    }
+
+    for (const item of cartItems) {
+      const product = products.find((product) => product._id === item.product);
+
+      if (!product || item.quantity > product.quantity) {
+        setError(
+          `Insufficient stock for ${item.name}. Please update your cart.`,
+        );
+        return;
+      }
+    }
+
+    setSaving(true);
+
+    try {
+      await API.post("/orders", {
+        customer,
+        items: cartItems.map((item) => ({
+          product: item.product,
+          quantity: item.quantity,
+        })),
+      });
+
+      setCustomer(initialCustomer);
+      setSelectedProduct("");
+      setQuantity(1);
+      setCartItems([]);
+      setShowForm(false);
+
+      await fetchData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to create order.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleStatusChange = async (orderId, status) => {
-    setError('');
+    setError("");
 
     try {
       await API.patch(`/orders/${orderId}/status`, { status });
       await fetchData();
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to update order status.');
+      setError(err.response?.data?.message || "Unable to update order status.");
     }
   };
 
@@ -214,7 +257,7 @@ const handleRemoveFromCart = (productId) => {
         <button
           className="primary-button"
           onClick={() => {
-            setError('');
+            setError("");
             setShowForm(!showForm);
           }}
         >
@@ -234,10 +277,10 @@ const handleRemoveFromCart = (productId) => {
               onClick={() => {
                 setShowForm(false);
                 setCartItems([]);
-                setSelectedProduct('');
+                setSelectedProduct("");
                 setQuantity(1);
                 setCustomer(initialCustomer);
-                setError('');
+                setError("");
               }}
             >
               Cancel
@@ -306,7 +349,8 @@ const handleRemoveFromCart = (productId) => {
                   <option value="">Choose a product</option>
                   {availableProducts.map((product) => (
                     <option key={product._id} value={product._id}>
-                      {product.name} — ₹{product.price} ({product.quantity} available)
+                      {product.name} — ₹{product.price} ({product.quantity}{" "}
+                      available)
                     </option>
                   ))}
                 </select>
@@ -355,10 +399,13 @@ const handleRemoveFromCart = (productId) => {
                       {cartItems.map((item) => (
                         <tr key={item.product}>
                           <td>{item.name}</td>
-                          <td>₹{item.price.toLocaleString('en-IN')}</td>
+                          <td>₹{item.price.toLocaleString("en-IN")}</td>
                           <td>{item.quantity}</td>
                           <td>
-                            ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                            ₹
+                            {(item.price * item.quantity).toLocaleString(
+                              "en-IN",
+                            )}
                           </td>
                           <td>
                             <button
@@ -377,10 +424,9 @@ const handleRemoveFromCart = (productId) => {
               )}
             </div>
 
-
             <div className="order-total">
               <span>Order Total ({cartItems.length} products)</span>
-              <strong>₹{cartTotal.toLocaleString('en-IN')}</strong>
+              <strong>₹{cartTotal.toLocaleString("en-IN")}</strong>
             </div>
 
             <button
@@ -388,11 +434,13 @@ const handleRemoveFromCart = (productId) => {
               type="submit"
               disabled={saving || cartItems.length === 0}
             >
-              {saving ? 'Creating...' : 'Confirm Order'}
+              {saving ? "Creating..." : "Confirm Order"}
             </button>
 
             {!availableProducts.length && (
-              <p className="empty-message">No products are currently in stock.</p>
+              <p className="empty-message">
+                No products are currently in stock.
+              </p>
             )}
           </form>
         </div>
@@ -401,9 +449,21 @@ const handleRemoveFromCart = (productId) => {
       <div className="content-card">
         <div className="section-heading">
           <h2>All Orders</h2>
-          <span>
-            Showing {filteredOrders.length} of {orders.length} orders
-          </span>
+
+          <div className="section-actions">
+            <span>
+              Showing {filteredOrders.length} of {orders.length} orders
+            </span>
+
+            <button
+              type="button"
+              className="edit-button"
+              onClick={handleExport}
+              disabled={filteredOrders.length === 0}
+            >
+              Export Excel <span className="export-icon">↓</span>
+            </button>
+          </div>
         </div>
 
         <div className="order-filters">
@@ -411,12 +471,18 @@ const handleRemoveFromCart = (productId) => {
             type="text"
             placeholder="Search by customer name or email..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
           />
 
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
           >
             <option value="All">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -430,8 +496,8 @@ const handleRemoveFromCart = (productId) => {
         {filteredOrders.length === 0 ? (
           <p className="empty-message">
             {orders.length === 0
-              ? 'No orders found.'
-              : 'No orders match your search or selected filter.'}
+              ? "No orders found."
+              : "No orders match your search or selected filter."}
           </p>
         ) : (
           <div className="table-wrapper">
@@ -448,7 +514,7 @@ const handleRemoveFromCart = (productId) => {
               </thead>
 
               <tbody>
-                {filteredOrders.map((order) => (
+                {paginatedOrders.map((order) => (
                   <tr key={order._id}>
                     <td>
                       <strong>{order.customer.name}</strong>
@@ -459,26 +525,30 @@ const handleRemoveFromCart = (productId) => {
 
                     <td>
                       {order.items.map((item) => (
-                        <div key={`${order._id}-${item.product?._id || item.name}`}>
+                        <div
+                          key={`${order._id}-${item.product?._id || item.name}`}
+                        >
                           {item.name} × {item.quantity}
                         </div>
                       ))}
                     </td>
 
-                    <td>₹{order.totalAmount.toLocaleString('en-IN')}</td>
+                    <td>₹{order.totalAmount.toLocaleString("en-IN")}</td>
 
                     <td>
-                      <span className={`status-badge ${order.status.toLowerCase()}`}>
+                      <span
+                        className={`status-badge ${order.status.toLowerCase()}`}
+                      >
                         {order.status}
                       </span>
                     </td>
 
                     <td>
-                      {new Date(order.createdAt).toLocaleDateString('en-IN')}
+                      {new Date(order.createdAt).toLocaleDateString("en-IN")}
                     </td>
 
                     <td>
-                      {['Delivered', 'Cancelled'].includes(order.status) ? (
+                      {["Delivered", "Cancelled"].includes(order.status) ? (
                         <span className="muted-text">Completed</span>
                       ) : (
                         <select
@@ -488,18 +558,10 @@ const handleRemoveFromCart = (productId) => {
                           }
                         >
                           <option value="Pending">Pending</option>
-                          {order.status === 'Pending' && (
-                            <option value="Processing">Processing</option>
-                          )}
-                          {order.status === 'Processing' && (
-                            <option value="Shipped">Shipped</option>
-                          )}
-                          {order.status === 'Shipped' && (
-                            <option value="Delivered">Delivered</option>
-                          )}
-                          {['Pending', 'Processing'].includes(order.status) && (
-                            <option value="Cancelled">Cancelled</option>
-                          )}
+                          <option value="Processing">Processing</option>
+                          <option value="Shipped">Shipped</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
                         </select>
                       )}
                     </td>
@@ -507,6 +569,30 @@ const handleRemoveFromCart = (productId) => {
                 ))}
               </tbody>
             </table>
+                    </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="pagination-controls">
+            <button
+              className="pagination-button"
+              onClick={() => setCurrentPage((page) => page - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
+
+            <span className="pagination-info">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              className="pagination-button"
+              onClick={() => setCurrentPage((page) => page + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
           </div>
         )}
       </div>

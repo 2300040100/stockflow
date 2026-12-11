@@ -1,21 +1,21 @@
+# StockFlow - Inventory & Order Management System
 
-# StockFlow – Inventory & Order Management System
-
-StockFlow is a MERN stack web application designed to manage products, inventory, and customer orders through a centralized dashboard. It provides role-based access, automated stock management, and order lifecycle tracking.
+StockFlow is a MERN stack web application designed to manage products, inventory, staff, and customer orders through a centralized dashboard. It provides role-based access, automated stock management, order lifecycle tracking, and inventory insights.
 
 ## Features
 
 ### Dashboard
-- Overview of total products, orders, stock, and order value.
+- Overview of total products, orders, available stock, and order value.
 - Inventory health indicators and low-stock alerts.
 - Product category insights.
-- Recent orders overview.
+- Stock movement trends and recent activity.
 
 ### Product Management
 - Create, view, update, and delete products.
 - Search products and filter by category.
 - Admin-only product management.
 - Staff users have read-only product access.
+- Manual stock adjustments with movement tracking.
 
 ### Order Management
 - Create orders containing multiple products.
@@ -25,12 +25,33 @@ StockFlow is a MERN stack web application designed to manage products, inventory
 - Restore stock when an order is cancelled.
 - MongoDB transactions to prevent partial stock updates.
 
-### Authentication & Authorization
+### Stock Movement Management
+- Track Stock In and Stock Out operations.
+- Record previous and updated stock quantities.
+- Track movement reasons and performing users.
+- Filter and search movement history.
+- Export stock movement data to Excel.
+
+### Staff Management
+- Admin-only staff directory.
+- View staff names, email addresses, roles, and joining dates.
+- Search staff members.
+- Delete staff accounts with confirmation.
+
+### Authentication and Security
 - User registration and login.
 - JWT-based authentication.
 - Admin and Staff roles.
-- Forgot-password functionality.
-- Email-based password reset with expiring tokens.
+- Forgot-password and email-based password reset.
+- Secure password hashing using bcryptjs.
+- Role-based route protection.
+
+### Additional Features
+- User profile management.
+- Profile picture upload and removal.
+- Low-stock notifications.
+- Dark and light themes.
+- Responsive interface.
 
 ## Tech Stack
 
@@ -39,6 +60,7 @@ StockFlow is a MERN stack web application designed to manage products, inventory
 - Vite
 - React Router
 - Axios
+- Recharts
 - CSS
 
 **Backend**
@@ -48,26 +70,31 @@ StockFlow is a MERN stack web application designed to manage products, inventory
 - Mongoose
 - JWT
 - bcryptjs
+- Multer
 - Nodemailer
 
 ## Project Structure
 
 ```text
 stockFlow/
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   └── server.js
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       └── services/
-└── README.md
+|-- backend/
+|   |-- config/
+|   |-- controllers/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- uploads/
+|   |-- server.js
+|
+|-- frontend/
+|   |-- public/
+|   |-- src/
+|       |-- components/
+|       |-- pages/
+|       |-- services/
+|
+|-- .gitignore
+|-- README.md
 ```
 
 ## Getting Started
@@ -80,8 +107,8 @@ stockFlow/
 ### 1. Clone the Repository
 
 ```bash
-git clone <git clone https://github.com/2300040100/stockflow.git>
-cd stockFlow
+git clone https://github.com/2300040100/stockflow.git
+cd stockflow
 ```
 
 ### 2. Backend Setup
@@ -91,7 +118,7 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the `backend` directory:
+Create a `.env` file inside the backend directory:
 
 ```env
 PORT=5000
@@ -106,20 +133,19 @@ EMAIL_USER=your_email@gmail.com
 EMAIL_PASS=your_google_app_password
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
+
 FRONTEND_URL=http://localhost:5173
 ```
 
-Configure the environment variables with your own values. Never commit your `.env` file.
+Replace the example values with your own configuration. Never commit your `.env` file.
 
-Start the backend server:
+Start the backend:
 
 ```bash
 node server.js
 ```
 
-The backend runs at:
-
-`http://localhost:5000`
+Backend URL: `http://localhost:5000`
 
 ### 3. Frontend Setup
 
@@ -143,17 +169,22 @@ Open the URL displayed by Vite, usually:
 | POST | `/api/auth/login` | User login |
 | POST | `/api/auth/forgot-password` | Request password reset |
 | POST | `/api/auth/reset-password/:token` | Reset password |
-| GET | `/api/products` | Get all products |
-| POST | `/api/products` | Create a product |
-| GET | `/api/products/:id` | Get product by ID |
-| PUT | `/api/products/:id` | Update a product |
-| DELETE | `/api/products/:id` | Delete a product |
-| GET | `/api/orders` | Get all orders |
-| POST | `/api/orders` | Create an order |
-| GET | `/api/orders/:id` | Get order by ID |
-| PATCH | `/api/orders/:id/status` | Update order status |
+| GET | `/api/products` | Get products |
+| POST | `/api/products` | Create product |
+| PUT | `/api/products/:id` | Update product |
+| DELETE | `/api/products/:id` | Delete product |
+| PATCH | `/api/products/:id/adjust-stock` | Adjust product stock |
+| GET | `/api/orders` | Get orders |
+| POST | `/api/orders` | Create order |
+| GET | `/api/stock-movements` | Get stock movement history |
+| GET | `/api/staff` | Get staff members (Admin) |
+| DELETE | `/api/staff/:id` | Delete staff member (Admin) |
+| GET | `/api/profile` | Get current user profile |
+| PUT | `/api/profile` | Update profile |
+| POST | `/api/profile/upload-picture` | Upload profile picture |
+| DELETE | `/api/profile/profile-picture` | Remove profile picture |
 
-Protected routes require a valid JWT. Product creation, updating, and deletion are restricted to Admin users.
+Protected endpoints require a valid JWT. Administrative operations require the Admin role.
 
 ## Inventory Consistency
 
@@ -168,17 +199,56 @@ MongoDB must be configured as a replica set to support transactions.
 - Role-based authorization restricts administrative operations.
 - Password reset tokens are securely hashed and expire after 15 minutes.
 - Environment variables are used for sensitive configuration.
+- Profile image uploads have file type and size restrictions.
 
-## Future Enhancements
+## Testing and Validation
 
-- Stock movement history.
-- CSV/Excel export.
-- Enhanced sales analytics.
+The project was checked using:
+- Vite production build.
+- Node.js syntax checks.
+- npm dependency audits.
+- Manual API testing using Postman.
+- Manual frontend functionality testing.
+
+
+## Screenshots
+
+### Sign In
+![Sign In](screenshots/signinpage.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Dashboard - Dark Mode
+![Dashboard Dark Mode](screenshots/dashboard_darkmode.png)
+
+### Product Management
+![Products](screenshots/products.png)
+
+### Order Management
+![Orders](screenshots/orders.png)
+
+### Stock Movement History
+![Stock History](screenshots/stockhistory.png)
+
+### Staff Management
+![Staff Management](screenshots/staffmanage.png)
+
+### Notifications
+![Notifications](screenshots/notifications.png)
+
+### User Profile
+![Profile](screenshots/profile.png)
+
+## AI-Assisted Development
+
+Document the actual AI-assisted development activities performed during the assessment, including the tool used, task, implementation, and verification. Include only activities that were genuinely performed and tested.
 
 ## Author
+
 **Mohammed Karishma**
 
-B.Tech – Electronics and Communication Engineering
+B.Tech - Electronics and Communication Engineering
 KL University
 
 - GitHub: https://github.com/2300040100

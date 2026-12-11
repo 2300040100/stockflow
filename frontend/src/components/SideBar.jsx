@@ -1,13 +1,19 @@
-
 import { useEffect, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import API from '../services/api';
 
-function Sidebar({ collapsed, onToggle }) {
+function Sidebar({
+  collapsed,
+  onToggle,
+  darkMode,
+  onToggleTheme,
+}) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState(() =>
     JSON.parse(localStorage.getItem('user') || '{}')
   );
+  const [notificationCount, setNotificationCount] = useState(0);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -26,6 +32,44 @@ function Sidebar({ collapsed, onToggle }) {
 
     fetchProfile();
   }, []);
+  useEffect(() => {
+  const fetchNotificationCount = async () => {
+    try {
+      const response = await API.get('/products');
+      const products = response.data.data || [];
+
+      const alerts = products.filter(
+        (product) => product.quantity <= 5
+      );
+
+      if (location.pathname === '/notifications') {
+        const readIds = alerts.map((product) => product._id);
+
+        localStorage.setItem(
+          'readNotifications',
+          JSON.stringify(readIds)
+        );
+
+        setNotificationCount(0);
+        return;
+      }
+
+      const readIds = JSON.parse(
+        localStorage.getItem('readNotifications') || '[]'
+      );
+
+      const unreadCount = alerts.filter(
+        (product) => !readIds.includes(product._id)
+      ).length;
+
+      setNotificationCount(unreadCount);
+    } catch (error) {
+      console.error('Failed to fetch notification count:', error);
+    }
+  };
+
+  fetchNotificationCount();
+}, [location.pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -36,6 +80,7 @@ function Sidebar({ collapsed, onToggle }) {
   const profileImage = user.profilePicture
     ? `http://localhost:5000${user.profilePicture}`
     : '';
+  const isAdmin = user.role === 'admin';
 
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
@@ -105,7 +150,24 @@ function Sidebar({ collapsed, onToggle }) {
           </svg>
           {!collapsed && <span className="nav-text">Orders</span>}
         </NavLink>
-
+         {isAdmin && (
+          <NavLink to="/staff" title="Staff Management">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="10" cy="7" r="4" />
+              <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            {!collapsed && <span className="nav-text">Staff Management</span>}
+          </NavLink>
+        )}
         <NavLink to="/stock-movements" title="Stock Movements">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -115,6 +177,25 @@ function Sidebar({ collapsed, onToggle }) {
           </svg>
           {!collapsed && <span className="nav-text">Stock Movements</span>}
         </NavLink>
+        <NavLink
+        to="/notifications"
+        title="Notifications"
+        className={({ isActive }) =>
+          isActive ? 'nav-link active' : 'nav-link'
+        }
+      >
+        <span className="nav-icon">🔔</span>
+
+        {!collapsed && (
+          <span className="nav-text">Notifications</span>
+        )}
+
+        {notificationCount > 0 && (
+          <span className="notification-badge">
+            {notificationCount}
+          </span>
+        )}
+      </NavLink>
       </nav>
 
       <div className="sidebar-footer">
@@ -144,7 +225,22 @@ function Sidebar({ collapsed, onToggle }) {
             </div>
           )}
         </NavLink>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={onToggleTheme}
+          title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        >
+          <span className="theme-toggle-icon">
+            {darkMode ? '☀️' : '🌙'}
+          </span>
 
+          {!collapsed && (
+            <span>
+              {darkMode ? 'Light Mode' : 'Dark Mode'}
+            </span>
+          )}
+        </button>
         <button
           type="button"
           className="logout-button"

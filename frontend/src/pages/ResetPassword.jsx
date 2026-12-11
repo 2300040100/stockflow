@@ -52,16 +52,34 @@ function ResetPassword() {
   };
 
   return (
-    <div className="auth-container">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>StockFlow</h1>
-        <p>Set your new password</p>
+    <div className="auth-background-page">
+      <div className="auth-top-brand">
+        Stock<span>Flow</span>
+      </div>
+
+      <div className="auth-hero-text">
+        <h1>
+          Manage inventory.
+          <br />
+          Simplify business.
+        </h1>
+        <p>A smarter way to manage products, orders and stock movements.</p>
+      </div>
+
+      <form className="auth-glass-card reset-password-card" onSubmit={handleSubmit}>
+        <div className="auth-card-brand">
+          Stock<span>Flow</span>
+        </div>
+
+        <h2>Reset your password</h2>
+        <p className="auth-subtitle">Choose a new password for your account.</p>
 
         {error && <div className="auth-error">{error}</div>}
         {success && <div className="success-message">{success}</div>}
 
-        <label>New Password</label>
+        <label htmlFor="new-password">New Password</label>
         <input
+          id="new-password"
           type="password"
           placeholder="Enter new password"
           value={password}
@@ -70,8 +88,9 @@ function ResetPassword() {
           required
         />
 
-        <label>Confirm Password</label>
+        <label htmlFor="confirm-password">Confirm Password</label>
         <input
+          id="confirm-password"
           type="password"
           placeholder="Confirm new password"
           value={confirmPassword}
@@ -81,10 +100,14 @@ function ResetPassword() {
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Resetting...' : 'Reset Password'}
+          {loading ? 'Resetting...' : 'Reset Password →'}
         </button>
 
-        <p>
+        <div className="auth-divider">
+          <span>or</span>
+        </div>
+
+        <p className="auth-register-text">
           Remember your password? <Link to="/login">Sign In</Link>
         </p>
       </form>

@@ -9,6 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const stockMovementRoutes = require("./routes/stockMovementRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const profileRoutes = require("./routes/profileRoutes");
+const staffRoutes = require("./routes/staffRoutes");
 const path = require('path');
 // Create Express application
 const app = express();
@@ -39,6 +40,9 @@ app.use("/api/stock-movements", stockMovementRoutes);
 
 // Profile APIs
 app.use("/api/profile", profileRoutes);
+
+// Staff Management APIs
+app.use("/api/staff", staffRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
