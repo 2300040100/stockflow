@@ -92,10 +92,18 @@ stockFlow/
 |       |-- components/
 |       |-- pages/
 |       |-- services/
-|
+| 
 |-- .gitignore
 |-- README.md
 ```
+## Application Architecture
+
+- React frontend communicates with the backend through Axios API requests.
+- Express.js handles API routes and middleware.
+- JWT middleware handles authentication and role-based authorization.
+- Controllers implement application business logic.
+- Mongoose models interact with MongoDB.
+- MongoDB transactions maintain consistency during order and stock updates.
 
 ## Getting Started
 
@@ -244,25 +252,41 @@ The project was checked using:
 
 ### Activity 1 — Backend Security Review
 
-- **Tool:** CodeZero AI
-- **Task:** Reviewed staff-management authorization, deletion constraints, response-field selection, and error handling.
-- **Findings:** Confirmed admin-only access, staff-only deletion, and sensitive-field exclusion. Identified malformed staff IDs returning an incorrect 500 status.
-- **Improvement:** Added MongoDB ObjectId validation and server-side error logging in the staff controller.
-- **Verification:** Tested malformed IDs (400 Bad Request) and valid but nonexistent IDs (404 Not Found) using Postman.
+- **Tool:** Code0 VS Code Extension
+- **Files analyzed:** `staffController.js`, `staffRoutes.js`, `authMiddleware.js`, `server.js`, and `user.js`.
+- **Objective:** Evaluate staff-management API security, role-based authorization, data exposure, and error handling.
+- **How Code0 helped:** Analyzed the authorization middleware, staff deletion query, and database response fields. Confirmed that only administrators could access staff-management endpoints and that deletion was restricted to staff accounts. Identified incorrect handling of malformed MongoDB ObjectIds.
+- **Independent verification:** Inspected the controller and middleware implementation, updated the controller with ObjectId validation, and tested malformed and nonexistent IDs using Postman.
+- **Outcome:** Malformed IDs now return HTTP 400, nonexistent staff IDs return HTTP 404, and unexpected server errors are logged. Backend syntax and Git whitespace checks passed.
 
 ### Activity 2 — Order and Inventory Transaction Review
 
-- **Tool:** CodeZero AI
-- **Task:** Reviewed order creation, cancellation, stock deduction, restoration, and MongoDB transaction handling.
-- **Findings:** Confirmed atomic stock updates, insufficient-stock validation, and transactional rollback. Identified potential improvements in session cleanup, error status handling, and monetary precision.
-- **Outcome:** Core order and inventory transaction logic passed the review. Further improvements were identified for investigation.
+- **Tool:** Code0 VS Code Extension
+- **Files analyzed:** `orderController.js`, `order.js`, `stockMovement.js`, and related product stock implementation.
+- **Objective:** Evaluate order processing, inventory consistency, transaction handling, and failure scenarios.
+- **How Code0 helped:** Reviewed order creation and cancellation logic. Confirmed MongoDB transactions, atomic stock deductions, insufficient-stock validation, and stock restoration. Identified potential improvements in session cleanup, error status handling, and monetary precision.
+- **Independent verification:**
+  - Attempted to add 3 units when only 2 were available. The frontend correctly rejected the request.
+  - Created an order for 2 units and verified that stock decreased from 2 to 0.
+  - Cancelled the order and verified that stock was restored from 0 to 2.
+  - Confirmed that cancelled orders cannot be cancelled again through the UI.
+- **Outcome:** Core inventory deduction and restoration workflows passed manual testing. Additional backend edge-case and concurrent-order testing remains recommended.
 
-### Activity 3 — Staff Management Frontend Review
+### Activity 3 — Frontend Staff Management Review
 
-- **Tool:** CodeZero AI
-- **Task:** Reviewed staff data fetching, search, delete confirmation, API handling, and UI states.
-- **Findings:** Confirmed search, deletion, and error handling work correctly. Identified improvements for duplicate delete prevention, fetch cleanup, and date validation.
-- **Outcome:** Core functionality passed the review. UI reliability improvements were identified.
+- **Tool:** Code0 VS Code Extension
+- **File analyzed:** `frontend/src/pages/Staff.jsx`.
+- **Objective:** Evaluate React component behavior, API integration, search functionality, deletion workflow, and UI error handling.
+- **How Code0 helped:** Reviewed staff fetching, client-side search, delete confirmation, API response handling, loading states, and error messages. Identified opportunities to prevent duplicate delete requests, handle component unmounting, and validate date formatting.
+- **Independent verification:** Tested staff listing and deletion using the administrator account. Confirmed that successful deletion updates the displayed staff list and that the backend handles the deletion correctly.
+- **Outcome:** Existing staff-management functionality was confirmed. Code0 identified additional UI reliability improvements for future refinement.
+
+## Known Limitations
+
+- Staff search currently uses client-side filtering and loads the staff list at once.
+- Profile images are stored locally in the backend uploads directory; production deployment requires persistent file storage.
+- Email-based password reset requires valid SMTP configuration.
+- Testing currently focuses on manual API and frontend validation rather than a comprehensive automated test suite.
 
 ## Author
 
