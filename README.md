@@ -10,7 +10,7 @@ StockFlow is a MERN stack application that centralizes product, inventory, staff
 
 ## Live Demo
 
-[Open StockFlow](https://stockflow-lac-rho.vercel.app/)
+[Open StockFlow](https://use-stockflow.vercel.app/)
 
 ## Features
 
