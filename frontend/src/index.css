@@ -2500,10 +2500,17 @@ button {
   display: flex;
   gap: 12px;
   margin: 20px 0;
+  width: 100%;
 }
 
 .orders-page .order-filters input {
   flex: 1;
+  min-width: 0;
+}
+
+.orders-page .order-filters select {
+  flex: 0 0 180px;
+  width: 180px;
 }
 
 .orders-page .order-filters input,
@@ -2524,6 +2531,17 @@ button {
 .orders-page table select:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+@media (max-width: 600px) {
+  .orders-page .order-filters {
+    flex-direction: column;
+  }
+
+  .orders-page .order-filters select {
+    width: 100%;
+    flex-basis: auto;
+  }
 }
 
 .orders-page table {
