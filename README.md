@@ -1,6 +1,10 @@
-# StockFlow - Inventory & Order Management System
+# StockFlow – Inventory & Order Management System
 
 StockFlow is a MERN stack web application designed to manage products, inventory, staff, and customer orders through a centralized dashboard. It provides role-based access, automated stock management, order lifecycle tracking, and inventory insights.
+
+## Live Demo
+
+[Open StockFlow](https://stockflow-lac-rho.vercel.app/)
 
 ## Features
 
@@ -77,37 +81,43 @@ StockFlow is a MERN stack web application designed to manage products, inventory
 
 ```text
 stockFlow/
-|-- backend/
-|   |-- config/
-|   |-- controllers/
-|   |-- middleware/
-|   |-- models/
-|   |-- routes/
-|   |-- uploads/
-|   |-- server.js
-|
-|-- frontend/
-|   |-- public/
-|   |-- src/
-|       |-- components/
-|       |-- pages/
-|       |-- services/
-| 
-|-- .gitignore
-|-- README.md
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── uploads/
+│   └── server.js
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       └── services/
+├── .gitignore
+└── README.md
 ```
+
 ## Application Architecture
 
-- React frontend communicates with the backend through Axios API requests.
-- Express.js handles API routes and middleware.
-- JWT middleware handles authentication and role-based authorization.
-- Controllers implement application business logic.
-- Mongoose models interact with MongoDB.
-- MongoDB transactions maintain consistency during order and stock updates.
+StockFlow follows a client-server architecture:
+
+1. The React frontend communicates with the backend through Axios API requests.
+2. Express.js handles API routes and middleware.
+3. JWT middleware handles authentication and role-based authorization.
+4. Controllers implement application business logic.
+5. Mongoose models interact with MongoDB.
+6. MongoDB transactions maintain consistency during order and stock updates.
+
+**Application flow:**
+
+`React Frontend → Express REST API → Authentication Middleware → Controllers → MongoDB`
 
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js and npm
 - MongoDB configured as a replica set
 - Git
@@ -162,6 +172,19 @@ Open another terminal:
 ```bash
 cd frontend
 npm install
+```
+
+Create a `.env` file inside the frontend directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+For production, configure `VITE_API_URL` in Vercel using your deployed Render backend URL ending in `/api`.
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
@@ -212,43 +235,56 @@ MongoDB must be configured as a replica set to support transactions.
 ## Testing and Validation
 
 The project was checked using:
+
 - Vite production build.
 - Node.js syntax checks.
 - npm dependency audits.
 - Manual API testing using Postman.
 - Manual frontend functionality testing.
-
+- Manual verification of order creation, stock deduction, and cancellation workflows.
+- Manual verification of staff-management operations and authorization.
 
 ## Screenshots
 
 ### Sign In
+
 ![Sign In](screenshots/signinpage.png)
 
 ### Dashboard
+
 ![Dashboard](screenshots/dashboard.png)
 
-### Dashboard - Trends
-![Dashboard Stock_Trends](screenshots/dashboard1.png)
+### Dashboard – Trends
+
+![Dashboard Stock Trends](screenshots/dashboard1.png)
 
 ### Product Management
+
 ![Products](screenshots/products.png)
 
 ### Order Management
+
 ![Orders](screenshots/orders.png)
 
 ### Stock Movement History
+
 ![Stock History](screenshots/stockhistory.png)
 
 ### Staff Management
+
 ![Staff Management](screenshots/staffmanage.png)
 
 ### Notifications
+
 ![Notifications](screenshots/notifications.png)
 
 ### User Profile
+
 ![Profile](screenshots/profile.png)
 
 ## AI-Assisted Development
+
+The Code0 VS Code extension was used to review selected parts of the application, identify potential improvements, and support development. Suggestions were independently inspected, implemented where appropriate, and manually verified.
 
 ### Activity 1 — Backend Security Review
 
@@ -284,7 +320,7 @@ The project was checked using:
 ## Known Limitations
 
 - Staff search currently uses client-side filtering and loads the staff list at once.
-- Profile images are stored locally in the backend uploads directory; production deployment requires persistent file storage.
+- Profile images are stored locally in the backend uploads directory; production deployment requires persistent file storage for reliable long-term persistence.
 - Email-based password reset requires valid SMTP configuration.
 - Testing currently focuses on manual API and frontend validation rather than a comprehensive automated test suite.
 
@@ -292,8 +328,8 @@ The project was checked using:
 
 **Mohammed Karishma**
 
-B.Tech - Electronics and Communication Engineering
+B.Tech – Electronics and Communication Engineering  
 KL University
 
-- GitHub: https://github.com/2300040100
-- LinkedIn: https://www.linkedin.com/in/karishma-mohammed12/
+- **GitHub:** https://github.com/2300040100
+- **LinkedIn:** https://www.linkedin.com/in/karishma-mohammed12/
