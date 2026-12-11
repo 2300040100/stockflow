@@ -242,7 +242,13 @@ The project was checked using:
 
 ## AI-Assisted Development
 
-Document the actual AI-assisted development activities performed during the assessment, including the tool used, task, implementation, and verification. Include only activities that were genuinely performed and tested.
+### Activity 1 — Backend Security Review
+
+- **Tool:** CodeZero AI
+- **Task:** Reviewed staff-management authorization, deletion constraints, response-field selection, and error handling.
+- **Findings:** Confirmed admin-only access, staff-only deletion, and sensitive-field exclusion. Identified malformed staff IDs returning an incorrect 500 status.
+- **Improvement:** Added MongoDB ObjectId validation and server-side error logging in the staff controller.
+- **Verification:** Tested malformed IDs (400 Bad Request) and valid but nonexistent IDs (404 Not Found) using Postman.
 
 ## Author
 

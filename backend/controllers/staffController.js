@@ -1,3 +1,5 @@
+
+const mongoose = require('mongoose');
 const User = require('../models/user');
 
 // Get all staff members
@@ -13,6 +15,8 @@ const getAllStaff = async (req, res) => {
       data: staff,
     });
   } catch (error) {
+    console.error('Fetch staff error:', error);
+
     res.status(500).json({
       success: false,
       message: 'Failed to fetch staff members.',
@@ -23,8 +27,17 @@ const getAllStaff = async (req, res) => {
 // Delete a staff member
 const deleteStaff = async (req, res) => {
   try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid staff ID.',
+      });
+    }
+
     const staff = await User.findOneAndDelete({
-      _id: req.params.id,
+      _id: id,
       role: 'staff',
     });
 
@@ -40,6 +53,8 @@ const deleteStaff = async (req, res) => {
       message: 'Staff member deleted successfully.',
     });
   } catch (error) {
+    console.error('Delete staff error:', error);
+
     res.status(500).json({
       success: false,
       message: 'Failed to delete staff member.',
