@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'https://stockflow-backend-pyhx.onrender.com',
+  baseURL: 'https://stockflow-backend-pyhx.onrender.com/api',
   headers: {
     'Content-Type': 'application/json',
   },
